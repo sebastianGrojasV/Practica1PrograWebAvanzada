@@ -1,154 +1,168 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Practica1PrograWebAvanzada.BLL.Interfaces;
 using Practica1PrograWebAvanzada.Entities;
 using Practica1PrograWebAvanzada.Web.ViewModels;
 
-namespace Practica1PrograWebAvanzada.Web.Controllers
+namespace Practica1PrograWebAvanzada.Web.Controllers;
+
+public class ClientesController : Controller
 {
-    public class ClientesController : Controller
+    private readonly IClienteService _service;
+
+    public ClientesController(IClienteService service)
     {
-        private readonly IClienteService _service;
+        _service = service;
+    }
 
-        public ClientesController(IClienteService service)
+    public IActionResult Index()
+    {
+        var clientes = _service.GetAll();
+        return View(clientes);
+    }
+
+    public IActionResult Details(int id)
+    {
+        var cliente = _service.GetById(id);
+        return cliente is null ? NotFound() : View(cliente);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new ClienteFormVM
         {
-            _service = service;
-        }
+            Telefonos = [new TelefonoVM()]
+        });
+    }
 
-        public IActionResult Index()
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(ClienteFormVM vm)
+    {
+        if (!ModelState.IsValid)
         {
-            var clientes = _service.GetAll();
-            return View(clientes);
-        }
-
-        public IActionResult Details(int id)
-        {
-            var cliente = _service.GetById(id);
-            if (cliente == null) return NotFound();
-
-            return View(cliente);
-        }
-
-        [HttpGet]
-        public IActionResult Create()
-        {
-            var vm = new ClienteFormVM
-            {
-                Telefonos = new List<TelefonoVM> { new TelefonoVM() }
-            };
-
+            EnsureTelefonoRows(vm);
             return View(vm);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Create(ClienteFormVM vm)
+        try
         {
-            if (!ModelState.IsValid) return View(vm);
-
-            try
-            {
-                var entity = MapToEntity(vm);
-                _service.Add(entity);
-                return RedirectToAction(nameof(Index));
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                return View(vm);
-            }
-        }
-
-        [HttpGet]
-        public IActionResult Edit(int id)
-        {
-            var cliente = _service.GetById(id);
-            if (cliente == null) return NotFound();
-
-            var vm = MapToVM(cliente);
-
-            if (vm.Telefonos.Count == 0)
-                vm.Telefonos.Add(new TelefonoVM());
-
-            return View(vm);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, ClienteFormVM vm)
-        {
-            if (id != vm.Id) return BadRequest();
-            if (!ModelState.IsValid) return View(vm);
-
-            try
-            {
-                var entity = MapToEntity(vm);
-                var ok = _service.Update(entity);
-
-                if (!ok) return NotFound();
-
-                return RedirectToAction(nameof(Details), new { id = vm.Id });
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                return View(vm);
-            }
-        }
-
-        [HttpGet]
-        public IActionResult Delete(int id)
-        {
-            var cliente = _service.GetById(id);
-            if (cliente == null) return NotFound();
-
-            return View(cliente);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
-        {
-            var ok = _service.Delete(id);
-            if (!ok) return NotFound();
-
+            _service.Add(MapToEntity(vm));
             return RedirectToAction(nameof(Index));
         }
-
-        private static Cliente MapToEntity(ClienteFormVM vm)
+        catch (Exception ex)
         {
-            return new Cliente
-            {
-                Id = vm.Id,
-                Cedula = vm.Cedula ?? "",
-                Nombre = vm.Nombre ?? "",
-                Correo = vm.Correo ?? "",
-                Telefonos = (vm.Telefonos ?? new List<TelefonoVM>())
-                    .Where(t => t != null)
-                    .Select(t => new Telefono
-                    {
-                        Id = t.Id,
-                        Numero = t.Numero ?? ""
-                    })
-                    .ToList()
-            };
+            ModelState.AddModelError(string.Empty, ex.Message);
+            EnsureTelefonoRows(vm);
+            return View(vm);
+        }
+    }
+
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var cliente = _service.GetById(id);
+        if (cliente is null)
+        {
+            return NotFound();
         }
 
-        private static ClienteFormVM MapToVM(Cliente c)
+        var vm = MapToVM(cliente);
+        EnsureTelefonoRows(vm);
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(int id, ClienteFormVM vm)
+    {
+        if (id != vm.Id)
         {
-            return new ClienteFormVM
-            {
-                Id = c.Id,
-                Cedula = c.Cedula,
-                Nombre = c.Nombre,
-                Correo = c.Correo,
-                Telefonos = (c.Telefonos ?? new List<Telefono>())
-                    .Select(t => new TelefonoVM
-                    {
-                        Id = t.Id,
-                        Numero = t.Numero
-                    })
-                    .ToList()
-            };
+            return BadRequest();
         }
+
+        if (!ModelState.IsValid)
+        {
+            EnsureTelefonoRows(vm);
+            return View(vm);
+        }
+
+        try
+        {
+            var ok = _service.Update(MapToEntity(vm));
+            if (!ok)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Details), new { id = vm.Id });
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            EnsureTelefonoRows(vm);
+            return View(vm);
+        }
+    }
+
+    [HttpGet]
+    public IActionResult Delete(int id)
+    {
+        var cliente = _service.GetById(id);
+        return cliente is null ? NotFound() : View(cliente);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public IActionResult DeletePost(int id)
+    {
+        var ok = _service.Delete(id);
+        return ok ? RedirectToAction(nameof(Index)) : NotFound();
+    }
+
+    private static void EnsureTelefonoRows(ClienteFormVM vm)
+    {
+        vm.Telefonos ??= [];
+        if (vm.Telefonos.Count == 0)
+        {
+            vm.Telefonos.Add(new TelefonoVM());
+        }
+    }
+
+    private static Cliente MapToEntity(ClienteFormVM vm)
+    {
+        return new Cliente
+        {
+            Id = vm.Id,
+            Cedula = vm.Cedula?.Trim() ?? string.Empty,
+            Nombre = vm.Nombre?.Trim() ?? string.Empty,
+            Correo = vm.Correo?.Trim() ?? string.Empty,
+            Telefonos = (vm.Telefonos ?? [])
+                .Where(t => t is not null)
+                .Select(t => new Telefono
+                {
+                    Id = t.Id,
+                    Numero = t.Numero?.Trim() ?? string.Empty
+                })
+                .ToList()
+        };
+    }
+
+    private static ClienteFormVM MapToVM(Cliente cliente)
+    {
+        return new ClienteFormVM
+        {
+            Id = cliente.Id,
+            Cedula = cliente.Cedula,
+            Nombre = cliente.Nombre,
+            Correo = cliente.Correo,
+            Telefonos = (cliente.Telefonos ?? [])
+                .Select(t => new TelefonoVM
+                {
+                    Id = t.Id,
+                    Numero = t.Numero
+                })
+                .ToList()
+        };
     }
 }

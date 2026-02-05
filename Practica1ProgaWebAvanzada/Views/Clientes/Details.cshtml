@@ -1,40 +1,49 @@
-﻿@model Practica1PrograWebAvanzada.Entities.Cliente
+@model Cliente
+@{
+    ViewData["Title"] = "Detalle de cliente";
+}
 
-<h2>Detalle</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Detalle de cliente</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</div>
 
-<dl class="row">
-    <dt class="col-sm-2">Id</dt>
-    <dd class="col-sm-10">@Model.Id</dd>
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-2">Id</dt>
+            <dd class="col-sm-10">@Model.Id</dd>
 
-    <dt class="col-sm-2">Cedula</dt>
-    <dd class="col-sm-10">@Model.Cedula</dd>
+            <dt class="col-sm-2">Cédula</dt>
+            <dd class="col-sm-10">@Model.Cedula</dd>
 
-    <dt class="col-sm-2">Nombre</dt>
-    <dd class="col-sm-10">@Model.Nombre</dd>
+            <dt class="col-sm-2">Nombre</dt>
+            <dd class="col-sm-10">@Model.Nombre</dd>
 
-    <dt class="col-sm-2">Correo</dt>
-    <dd class="col-sm-10">@Model.Correo</dd>
+            <dt class="col-sm-2">Correo</dt>
+            <dd class="col-sm-10">@(string.IsNullOrWhiteSpace(Model.Correo) ? "-" : Model.Correo)</dd>
 
-    <dt class="col-sm-2">Telefonos</dt>
-    <dd class="col-sm-10">
-        @if (Model.Telefonos != null && Model.Telefonos.Count > 0)
-        {
-            <ul>
-                @foreach (var t in Model.Telefonos)
+            <dt class="col-sm-2">Teléfonos</dt>
+            <dd class="col-sm-10">
+                @if (Model.Telefonos.Any())
                 {
-                    <li>@t.Numero</li>
+                    <ul class="mb-0">
+                        @foreach (var tel in Model.Telefonos)
+                        {
+                            <li>@tel.Numero</li>
+                        }
+                    </ul>
                 }
-            </ul>
-        }
-        else
-        {
-            <span>No hay telefonos</span>
-        }
-    </dd>
-</dl>
+                else
+                {
+                    <span class="text-muted">Sin teléfonos</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> |
-    <a asp-action="Index">Volver</a>
-</p>
-
+<div class="mt-3 d-flex gap-2">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Eliminar</a>
+</div>

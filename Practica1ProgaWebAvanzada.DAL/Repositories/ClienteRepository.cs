@@ -1,128 +1,126 @@
-﻿using Practica1PrograWebAvanzada.Entities;
 using Practica1PrograWebAvanzada.DAL.Interfaces;
+using Practica1PrograWebAvanzada.Entities;
 
-namespace Practica1PrograWebAvanzada.DAL.Repositories
+namespace Practica1PrograWebAvanzada.DAL.Repositories;
+
+public class ClienteRepository : IClienteRepository
 {
-    public class ClienteRepository : IClienteRepository
+    private static readonly object Sync = new();
+    private static readonly List<Cliente> Clientes = [];
+
+    private static int _nextClienteId = 1;
+    private static int _nextTelefonoId = 1;
+
+    public List<Cliente> GetAll()
     {
-        private static readonly object _lock = new();
-        private static readonly List<Cliente> _clientes = new();
-
-        private static int _nextClienteId = 1;
-        private static int _nextTelefonoId = 1;
-
-        public List<Cliente> GetAll()
+        lock (Sync)
         {
-            lock (_lock)
-            {
-                return _clientes.Select(CloneCliente).ToList();
-            }
+            return Clientes.Select(CloneCliente).ToList();
         }
+    }
 
-        public Cliente? GetById(int id)
+    public Cliente? GetById(int id)
+    {
+        lock (Sync)
         {
-            lock (_lock)
-            {
-                var cli = _clientes.FirstOrDefault(x => x.Id == id);
-                return cli == null ? null : CloneCliente(cli);
-            }
+            var cliente = Clientes.FirstOrDefault(c => c.Id == id);
+            return cliente is null ? null : CloneCliente(cliente);
         }
+    }
 
-        public void Add(Cliente cliente)
+    public void Add(Cliente cliente)
+    {
+        lock (Sync)
         {
-            lock (_lock)
+            var nuevoCliente = CloneCliente(cliente);
+            nuevoCliente.Id = _nextClienteId++;
+            nuevoCliente.Telefonos ??= [];
+
+            foreach (var telefono in nuevoCliente.Telefonos)
             {
-                cliente.Id = _nextClienteId++;
-
-                if (cliente.Telefonos != null)
-                {
-                    foreach (var tel in cliente.Telefonos)
-                    {
-                        tel.Id = _nextTelefonoId++;
-                        tel.ClienteId = cliente.Id;
-                    }
-                }
-                else
-                {
-                    cliente.Telefonos = new List<Telefono>();
-                }
-
-                _clientes.Add(CloneCliente(cliente));
+                telefono.Id = _nextTelefonoId++;
+                telefono.ClienteId = nuevoCliente.Id;
             }
+
+            Clientes.Add(nuevoCliente);
         }
+    }
 
-        public bool Update(Cliente cliente)
+    public bool Update(Cliente cliente)
+    {
+        lock (Sync)
         {
-            lock (_lock)
+            var clienteActual = Clientes.FirstOrDefault(c => c.Id == cliente.Id);
+            if (clienteActual is null)
             {
-                var index = _clientes.FindIndex(x => x.Id == cliente.Id);
-                if (index < 0) return false;
+                return false;
+            }
 
-                var actual = _clientes[index];
+            clienteActual.Cedula = cliente.Cedula;
+            clienteActual.Nombre = cliente.Nombre;
+            clienteActual.Correo = cliente.Correo;
 
-                actual.Nombre = cliente.Nombre;
-                actual.Cedula = cliente.Cedula;
-                actual.Correo = cliente.Correo;
+            clienteActual.Telefonos ??= [];
+            var telefonosEntrantes = (cliente.Telefonos ?? []).Select(CloneTelefono).ToList();
 
-                actual.Telefonos ??= new List<Telefono>();
-                cliente.Telefonos ??= new List<Telefono>();
+            var idsEntrantes = telefonosEntrantes
+                .Where(t => t.Id > 0)
+                .Select(t => t.Id)
+                .ToHashSet();
 
-                var idsRecibidos = cliente.Telefonos.Where(t => t.Id > 0).Select(t => t.Id).ToHashSet();
-                actual.Telefonos.RemoveAll(t => t.Id > 0 && !idsRecibidos.Contains(t.Id));
+            clienteActual.Telefonos.RemoveAll(t => t.Id > 0 && !idsEntrantes.Contains(t.Id));
 
-                foreach (var tel in cliente.Telefonos)
+            foreach (var telefono in telefonosEntrantes)
+            {
+                if (telefono.Id > 0)
                 {
-                    if (tel.Id > 0)
+                    var existente = clienteActual.Telefonos.FirstOrDefault(t => t.Id == telefono.Id);
+                    if (existente is not null)
                     {
-                        var existente = actual.Telefonos.FirstOrDefault(t => t.Id == tel.Id);
-                        if (existente != null)
-                        {
-                            existente.Numero = tel.Numero;
-                        }
+                        existente.Numero = telefono.Numero;
+                        existente.ClienteId = clienteActual.Id;
                     }
-                    else
-                    {
-                        var nuevo = new Telefono
-                        {
-                            Id = _nextTelefonoId++,
-                            ClienteId = actual.Id,
-                            Numero = tel.Numero
-                        };
-                        actual.Telefonos.Add(nuevo);
-                    }
+
+                    continue;
                 }
 
-                return true;
+                telefono.Id = _nextTelefonoId++;
+                telefono.ClienteId = clienteActual.Id;
+                clienteActual.Telefonos.Add(telefono);
             }
-        }
 
-        public bool Delete(int id)
+            return true;
+        }
+    }
+
+    public bool Delete(int id)
+    {
+        lock (Sync)
         {
-            lock (_lock)
-            {
-                var index = _clientes.FindIndex(x => x.Id == id);
-                if (index < 0) return false;
-
-                _clientes.RemoveAt(index);
-                return true;
-            }
+            var removed = Clientes.RemoveAll(c => c.Id == id);
+            return removed > 0;
         }
+    }
 
-        private static Cliente CloneCliente(Cliente c)
+    private static Cliente CloneCliente(Cliente cliente)
+    {
+        return new Cliente
         {
-            return new Cliente
-            {
-                Id = c.Id,
-                Cedula = c.Cedula,
-                Nombre = c.Nombre,
-                Correo = c.Correo,
-                Telefonos = c.Telefonos?.Select(t => new Telefono
-                {
-                    Id = t.Id,
-                    ClienteId = t.ClienteId,
-                    Numero = t.Numero
-                }).ToList() ?? new List<Telefono>()
-            };
-        }
+            Id = cliente.Id,
+            Cedula = cliente.Cedula,
+            Nombre = cliente.Nombre,
+            Correo = cliente.Correo,
+            Telefonos = (cliente.Telefonos ?? []).Select(CloneTelefono).ToList()
+        };
+    }
+
+    private static Telefono CloneTelefono(Telefono telefono)
+    {
+        return new Telefono
+        {
+            Id = telefono.Id,
+            ClienteId = telefono.ClienteId,
+            Numero = telefono.Numero
+        };
     }
 }
