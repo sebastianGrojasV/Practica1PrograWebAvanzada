@@ -1,19 +1,28 @@
-﻿@model Practica1PrograWebAvanzada.Entities.Cliente
+@model Cliente
+@{
+    ViewData["Title"] = "Eliminar cliente";
+}
 
-<h2>Eliminar cliente</h2>
+<h1 class="h3 mb-3">Eliminar cliente</h1>
 
-<p>¿Seguro que deseas eliminar este cliente?</p>
+<div class="alert alert-warning">
+    ¿Seguro que deseas eliminar este cliente? Esta acción no se puede deshacer.
+</div>
 
-<ul>
-    <li><b>Id:</b> @Model.Id</li>
-    <li><b>Cedula:</b> @Model.Cedula</li>
-    <li><b>Nombre:</b> @Model.Nombre</li>
-</ul>
+<div class="card mb-3">
+    <div class="card-body">
+        <ul class="mb-0">
+            <li><strong>Id:</strong> @Model.Id</li>
+            <li><strong>Cédula:</strong> @Model.Cedula</li>
+            <li><strong>Nombre:</strong> @Model.Nombre</li>
+            <li><strong>Correo:</strong> @(string.IsNullOrWhiteSpace(Model.Correo) ? "-" : Model.Correo)</li>
+        </ul>
+    </div>
+</div>
 
-<form asp-action="DeleteConfirmed" method="post">
+<form asp-action="Delete" method="post" class="d-flex gap-2">
     @Html.AntiForgeryToken()
     <input type="hidden" name="id" value="@Model.Id" />
     <button type="submit" class="btn btn-danger">Eliminar</button>
     <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
 </form>
-
