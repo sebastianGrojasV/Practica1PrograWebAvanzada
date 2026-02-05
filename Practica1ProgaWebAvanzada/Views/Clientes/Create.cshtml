@@ -1,0 +1,86 @@
+﻿@model Practica1PrograWebAvanzada.Web.ViewModels.ClienteFormVM
+
+<h2>Crear cliente</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All"></div>
+
+    <div class="mb-2">
+        <label asp-for="Cedula"></label>
+        <input asp-for="Cedula" class="form-control" />
+        <span asp-validation-for="Cedula"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Correo"></label>
+        <input asp-for="Correo" class="form-control" />
+        <span asp-validation-for="Correo"></span>
+    </div>
+
+    <hr />
+    <h4>Telefonos</h4>
+
+    <div id="telefonosContainer">
+        @for (int i = 0; i < Model.Telefonos.Count; i++)
+        {
+            <div class="telefonoRow mb-2">
+                <input type="hidden" name="Telefonos[@i].Id" value="@Model.Telefonos[i].Id" />
+                <input class="form-control d-inline-block" style="width:300px"
+                       name="Telefonos[@i].Numero"
+                       value="@Model.Telefonos[i].Numero" />
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeTelefono(this)">Quitar</button>
+            </div>
+        }
+    </div>
+
+    <button type="button" class="btn btn-outline-primary btn-sm" onclick="addTelefono()">Agregar telefono</button>
+
+    <hr />
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    <script>
+        function addTelefono() {
+            const container = document.getElementById("telefonosContainer");
+            const index = container.querySelectorAll(".telefonoRow").length;
+
+            const div = document.createElement("div");
+            div.className = "telefonoRow mb-2";
+            div.innerHTML = `
+                <input type="hidden" name="Telefonos[${index}].Id" value="0" />
+                <input class="form-control d-inline-block" style="width:300px"
+                       name="Telefonos[${index}].Numero" value="" />
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeTelefono(this)">Quitar</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeTelefono(btn) {
+            const row = btn.closest(".telefonoRow");
+            row.remove();
+            reindexTelefonos();
+        }
+
+        function reindexTelefonos() {
+            const rows = document.querySelectorAll("#telefonosContainer .telefonoRow");
+            rows.forEach((row, i) => {
+                const hidden = row.querySelector('input[type="hidden"]');
+                const input = row.querySelector('input[type="text"], input:not([type])');
+
+                if (hidden) hidden.name = `Telefonos[${i}].Id`;
+                if (input) input.name = `Telefonos[${i}].Numero`;
+            });
+        }
+    </script>
+}
+

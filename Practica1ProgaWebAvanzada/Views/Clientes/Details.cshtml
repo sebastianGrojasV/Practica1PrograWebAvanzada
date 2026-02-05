@@ -1,0 +1,40 @@
+﻿@model Practica1PrograWebAvanzada.Entities.Cliente
+
+<h2>Detalle</h2>
+
+<dl class="row">
+    <dt class="col-sm-2">Id</dt>
+    <dd class="col-sm-10">@Model.Id</dd>
+
+    <dt class="col-sm-2">Cedula</dt>
+    <dd class="col-sm-10">@Model.Cedula</dd>
+
+    <dt class="col-sm-2">Nombre</dt>
+    <dd class="col-sm-10">@Model.Nombre</dd>
+
+    <dt class="col-sm-2">Correo</dt>
+    <dd class="col-sm-10">@Model.Correo</dd>
+
+    <dt class="col-sm-2">Telefonos</dt>
+    <dd class="col-sm-10">
+        @if (Model.Telefonos != null && Model.Telefonos.Count > 0)
+        {
+            <ul>
+                @foreach (var t in Model.Telefonos)
+                {
+                    <li>@t.Numero</li>
+                }
+            </ul>
+        }
+        else
+        {
+            <span>No hay telefonos</span>
+        }
+    </dd>
+</dl>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Editar</a> |
+    <a asp-action="Index">Volver</a>
+</p>
+

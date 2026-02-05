@@ -1,0 +1,48 @@
+﻿@model List<Practica1PrograWebAvanzada.Entities.Cliente>
+
+<h2>Clientes</h2>
+
+<p>
+    <a asp-action="Create">Nuevo cliente</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Cedula</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Telefonos</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Id</td>
+                <td>@c.Cedula</td>
+                <td>@c.Nombre</td>
+                <td>@c.Correo</td>
+                <td>
+                    @if (c.Telefonos != null && c.Telefonos.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var t in c.Telefonos)
+                            {
+                                <li>@t.Numero</li>
+                            }
+                        </ul>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@c.Id">Detalles</a> |
+                    <a asp-action="Edit" asp-route-id="@c.Id">Editar</a> |
+                    <a asp-action="Delete" asp-route-id="@c.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+

@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Practica1ProgaWebAvanzada.DAL\Practica1PrograWebAvanzada.DAL.csproj" />
+    <ProjectReference Include="..\Practica1ProgaWebAvanzada.Entities\Practica1PrograWebAvanzada.Entities.csproj" />
+  </ItemGroup>
+
+</Project>

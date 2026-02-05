@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Practica1ProgaWebAvanzada.BLL/Practica1PrograWebAvanzada.BLL.csproj" />
+  <Project Path="Practica1ProgaWebAvanzada.DAL/Practica1PrograWebAvanzada.DAL.csproj" />
+  <Project Path="Practica1ProgaWebAvanzada.Entities/Practica1PrograWebAvanzada.Entities.csproj" />
+  <Project Path="Practica1ProgaWebAvanzada/Practica1PrograWebAvanzada.Web.csproj" />
+</Solution>

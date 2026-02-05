@@ -1,0 +1,19 @@
+﻿@model Practica1PrograWebAvanzada.Entities.Cliente
+
+<h2>Eliminar cliente</h2>
+
+<p>¿Seguro que deseas eliminar este cliente?</p>
+
+<ul>
+    <li><b>Id:</b> @Model.Id</li>
+    <li><b>Cedula:</b> @Model.Cedula</li>
+    <li><b>Nombre:</b> @Model.Nombre</li>
+</ul>
+
+<form asp-action="DeleteConfirmed" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
