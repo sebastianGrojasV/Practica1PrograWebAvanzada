@@ -2,6 +2,16 @@
 
 Práctica de ASP.NET Core MVC con arquitectura por capas y persistencia en memoria (sin SQL Server ni EF Core).
 
+## Integrantes
+- Sebastian Rojas Vargas
+- Wendy Miranda Varela
+- Brandon Quiros Madrigal
+- Bryan Bogantes Montero
+
+## Link Proyecto
+
+https://github.com/sebastianGrojasV/Practica1PrograWebAvanzada
+
 ## Estructura de la solución
 
 La solución se llama exactamente **Practica1PrograWebAvanzada** y está compuesta por:
